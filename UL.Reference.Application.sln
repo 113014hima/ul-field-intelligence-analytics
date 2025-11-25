@@ -1,0 +1,53 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32602.215
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3F96CD9B-4EC5-4254-B9ED-B32812EB36AE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D7EF8A14-2A1B-456D-A8B3-D1290E3256BA}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{7A689AB9-03DC-4858-8CD4-26FE5D20D8E3}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		.gitignore = .gitignore
+		stylecop.json = stylecop.json
+	EndProjectSection
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UL.Reference.Application.Tests", "tests\UL.Reference.Application.Tests\UL.Reference.Application.Tests.csproj", "{6185F6A6-79CE-4440-891A-1992D24935AC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UL.Reference.Application", "src\UL.Reference.Application\UL.Reference.Application.csproj", "{010B95ED-1025-4250-A2F4-036150795B47}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ci", "ci", "{5847D60E-EC8B-4445-936C-E563D4A2AE97}"
+	ProjectSection(SolutionItems) = preProject
+		.github\workflows\ci.yml = .github\workflows\ci.yml
+		.github\dependabot.yml = .github\dependabot.yml
+		.github\workflows\main.yml = .github\workflows\main.yml
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6185F6A6-79CE-4440-891A-1992D24935AC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6185F6A6-79CE-4440-891A-1992D24935AC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6185F6A6-79CE-4440-891A-1992D24935AC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6185F6A6-79CE-4440-891A-1992D24935AC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{010B95ED-1025-4250-A2F4-036150795B47}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{010B95ED-1025-4250-A2F4-036150795B47}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{010B95ED-1025-4250-A2F4-036150795B47}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{010B95ED-1025-4250-A2F4-036150795B47}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6185F6A6-79CE-4440-891A-1992D24935AC} = {D7EF8A14-2A1B-456D-A8B3-D1290E3256BA}
+		{010B95ED-1025-4250-A2F4-036150795B47} = {3F96CD9B-4EC5-4254-B9ED-B32812EB36AE}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6B298012-924B-4F95-8FF1-8924CD4BE20B}
+	EndGlobalSection
+EndGlobal
