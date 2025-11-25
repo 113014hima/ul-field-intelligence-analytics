@@ -1,0 +1,131 @@
+name: CI
+on: [pull_request]
+env:
+  Solution: ./UL.Reference.Application.sln
+  NUGET_URL: https://nuget.pkg.github.com/underwriters-labs/index.json
+
+jobs:
+  Build_Pull_Request:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET Core
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+        source-url: https://nuget.pkg.github.com/underwriters-labs/index.json
+      env:
+        NUGET_AUTH_TOKEN: '%NUGET_AUTH_TOKEN%'
+
+    - name: Install dependencies
+      run: dotnet restore ${{ env.Solution }}
+      env:
+        NUGET_AUTH_TOKEN: ${{secrets.PACKAGE_READ_TOKEN}}
+
+    - name: Check Code Format
+      run: dotnet format ${{ env.Solution }} --verify-no-changes --no-restore
+
+    - name: Build
+      if: always()
+      run: dotnet build ${{ env.Solution }} --configuration Release --no-restore
+
+    - name: Test and collect code coverage
+      run: dotnet test ${{ env.Solution }} --no-restore --collect:"XPlat Code Coverage"  --logger trx --results-directory ./TestResults
+
+    - name: Test Report
+      uses: dorny/test-reporter@v1.8.0
+      if: always()
+      with:
+        name: Test Results
+        path: "TestResults/*.trx"
+        reporter: dotnet-trx
+        fail-on-error: trues
+
+    - name: Combine code coverage reports
+      uses: danielpalme/ReportGenerator-GitHub-Action@5.2.1
+      with:
+        reports: TestResults/**/coverage.cobertura.xml
+        targetdir: coveragereport/
+        reporttypes: "HtmlInline;Cobertura;lcov"
+
+    - name: Publish code coverage report artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage_report
+        path: |
+          coveragereport/*.html
+          coveragereport/lcov.info
+        retention-days: 1
+
+  Build_Main:
+    name: Check Existing Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+
+    - name: Setup .NET Core
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Set Nuget
+      run: dotnet nuget add source --username ul-packages --password ${{ secrets.PACKAGE_READ_TOKEN }} --store-password-in-clear-text --name github ${{ env.NUGET_URL }}
+
+    - name: Install dependencies
+      run: dotnet restore ${{ env.Solution }}
+
+    - name: Build
+      run: dotnet build ${{ env.Solution }} --configuration Release --no-restore
+
+    - name: Test and collect code coverage
+      run: dotnet test ${{ env.Solution }} --no-restore --collect:"XPlat Code Coverage" --results-directory ./TestResults
+
+    - name: Combine code coverage reports
+      uses: danielpalme/ReportGenerator-GitHub-Action@5.2.1
+      with:
+        reports: TestResults/**/coverage.cobertura.xml
+        targetdir: coveragereport/
+        reporttypes: "lcov"
+
+    - name: Publish code coverage report artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage_report_main
+        path: coveragereport/lcov.info
+        retention-days: 1
+
+  Code_Coverage:
+    name: Compare Code Coverage
+    needs: [Build_Main, Build_Pull_Request]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/download-artifact@v4
+      id: download
+      with:
+        name: coverage_report
+        path: ~/coveragereport/
+
+    - uses: actions/download-artifact@v4
+      id: download_main
+      with:
+        name: coverage_report_main
+        path: ~/coveragereport/
+
+    - name: Comment code coverage
+      uses: vebr/jest-lcov-reporter@v0.2.1
+      if: github.event_name == 'pull_request'
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        update-comment: true
+        lcov-file: ${{ steps.download.outputs.download-path }}/lcov.info
+        lcov-base: ${{ steps.download_main.outputs.download-path }}/lcov.info
