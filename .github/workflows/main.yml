@@ -1,0 +1,19 @@
+name: GitHub Advanced Security API to CSV
+on:
+  workflow_dispatch:
+  
+jobs:
+  data_gathering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - name: CSV Export
+      uses: advanced-security/ghas-to-csv@v3
+      env:
+        GITHUB_PAT: ${{ secrets.GHASAPI }}
+    - name: Upload CSV
+      uses: actions/upload-artifact@v4
+      with:
+        name: ghas-data
+        path: ${{ github.workspace }}/*.csv
