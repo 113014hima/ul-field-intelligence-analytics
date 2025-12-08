@@ -1,1 +1,0 @@
-select top 10 * from FieldOps.dbo.ifs_site_profile_history  
